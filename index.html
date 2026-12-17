@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>에코스캔 - 스마트 분리수거 도우미</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Teachable Machine & TensorFlow.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>♻️ 에코스캔 (EcoScan)</h1>
+      <p>AI로 쓰레기를 비추고 올바른 분리수거 방법을 확인하세요!</p>
+    </header>
+
+    <!-- 상단 요약 대시보드 -->
+    <section class="stats-bar">
+      <div class="stat-card">
+        <span class="label">나의 에코 포인트</span>
+        <strong id="eco-points">0 P</strong>
+      </div>
+      <div class="stat-card">
+        <span class="label">총 분리수거 횟수</span>
+        <strong id="total-count">0 회</strong>
+      </div>
+      <button id="reset-btn" class="btn-outline">기록 초기화</button>
+    </section>
+
+    <main class="main-grid">
+      <!-- 왼쪽: 웹캠 & 컨트롤 -->
+      <section class="camera-section">
+        <div id="webcam-container" class="webcam-box">
+          <div class="placeholder">카메라를 시작하려면<br>아래 버튼을 눌러주세요.</div>
+        </div>
+
+        <div class="controls">
+          <button id="start-btn" class="btn-primary">📷 카메라 시작</button>
+          <button id="stop-btn" class="btn-secondary" disabled>⏹ 정지</button>
+        </div>
+
+        <div class="confidence-box">
+          <div id="label-container">대기 중...</div>
+          <div class="progress-bg">
+            <div id="stability-bar" class="progress-fill"></div>
+          </div>
+          <small id="status-text">정확도 80% 이상을 1초간 유지하면 인식됩니다.</small>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 배출 가이드 & 완료 버튼 -->
+      <section class="guide-section">
+        <div id="guide-card" class="guide-card empty">
+          <div id="guide-icon" class="guide-icon">🔍</div>
+          <h2 id="guide-title">인식된 쓰레기가 없습니다</h2>
+          <p id="guide-desc">카메라에 플라스틱, 캔, 종이, 일반쓰레기를 비춰보세요.</p>
+          <ul id="guide-tips" class="guide-tips"></ul>
+          <button id="collect-btn" class="btn-success" disabled>
+            ✅ 분리수거 완료 (+10 P)
+          </button>
+        </div>
+
+        <!-- 테스트용 수동 버튼 (모델 연동 전 확인용) -->
+        <div class="demo-panel">
+          <small>💡 모델 연동 전 테스트 / 시연 보조 버튼</small>
+          <div class="demo-buttons">
+            <button onclick="simulateResult('plastic')">플라스틱</button>
+            <button onclick="simulateResult('can')">캔/고철</button>
+            <button onclick="simulateResult('paper')">종이</button>
+            <button onclick="simulateResult('general')">일반쓰레기</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단: 분리수거 기록 -->
+    <section class="history-section">
+      <h3>📊 종류별 누적 기록</h3>
+      <div class="history-grid">
+        <div class="history-item">🧴 플라스틱: <span id="cnt-plastic">0</span></div>
+        <div class="history-item">🥫 캔/고철: <span id="cnt-can">0</span></div>
+        <div class="history-item">📦 종이: <span id="cnt-paper">0</span></div>
+        <div class="history-item">🗑️ 일반쓰레기: <span id="cnt-general">0</span></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
